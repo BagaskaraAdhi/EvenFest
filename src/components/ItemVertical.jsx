@@ -1,36 +1,40 @@
+import React from "react";
 import { StyleSheet, Text, View, TouchableOpacity } from "react-native";
 import { Image } from "expo-image";
 import { CalendarDays, MapPin } from "lucide-react-native";
 import { colors } from "../../assets/theme";
 
-// Menerima Props 'item' dari komponen induk
 const ItemVertical = ({ item }) => {
   return (
     <TouchableOpacity style={styles.cardItem} activeOpacity={0.7}>
+      {/* Mengatur ukuran gambar secara tetap menggunakan layout kotak */}
       <Image
         style={styles.cardImage}
         source={{ uri: item.image }}
         contentFit="cover"
-        priority="high"
-        cachePolicy="memory-disk"
         transition={200}
       />
+      {/* cardContent menggunakan tata letak flex vertikal untuk menyusun informasi teks */}
       <View style={styles.cardContent}>
-        <View style={{ flexDirection: "row", gap: 30 }}>
-          <View style={{ gap: 5, flex: 1 }}>
-            <Text style={styles.cardCategory}>{item.category}</Text>
-            <Text style={styles.cardTitle}>{item.title}</Text>
-          </View>
+        <View style={styles.textWrapper}>
+          <Text style={styles.cardCategory}>{item.category}</Text>
+          <Text style={styles.cardTitle} numberOfLines={1}>
+            {item.title}
+          </Text>
         </View>
+
+        {/* Menggunakan flexDirection row untuk menyusun ikon dan teks informasi secara horizontal */}
         <View style={styles.cardInfo}>
-          <CalendarDays size={10} color={colors.grey(0.6)} />
-          <Text style={styles.cardText}>{item.date}</Text>
-          <MapPin
-            size={10}
-            color={colors.grey(0.6)}
-            style={{ marginLeft: 5 }}
-          />
-          <Text style={styles.cardText}>{item.location}</Text>
+          <View style={styles.infoRow}>
+            <CalendarDays size={12} color={colors.grey(0.7)} />
+            <Text style={styles.cardText}>{item.date}</Text>
+          </View>
+          <View style={styles.infoRow}>
+            <MapPin size={12} color={colors.grey(0.7)} />
+            <Text style={styles.cardText} numberOfLines={1}>
+              {item.location}
+            </Text>
+          </View>
         </View>
       </View>
     </TouchableOpacity>
@@ -41,11 +45,27 @@ export default ItemVertical;
 
 const styles = StyleSheet.create({
   cardItem: {
-    backgroundColor: colors.blue(0.03),
-    flexDirection: "row",
-    borderRadius: 10,
+    backgroundColor: colors.white(),
+    flexDirection: "row", // Menyusun gambar dan detail teks berdampingan secara horizontal
+    borderRadius: 12,
     marginHorizontal: 20,
-    marginVertical: 5,
+    marginVertical: 6,
+    padding: 10,
+    elevation: 2,
+  },
+  cardImage: {
+    width: 85,
+    height: 85,
+    borderRadius: 8,
+  },
+  cardContent: {
+    flex: 1, // Membuka ruang flexbox agar memenuhi sisa container
+    marginLeft: 15,
+    justifyContent: "space-between", // Memberikan jarak vertikal yang merata antara judul dan informasi bawah
+    paddingVertical: 2,
+  },
+  textWrapper: {
+    gap: 2,
   },
   cardCategory: {
     color: colors.blue(),
@@ -57,24 +77,18 @@ const styles = StyleSheet.create({
     fontFamily: "Poppins-Bold",
     color: colors.black(),
   },
-  cardText: {
-    fontSize: 10,
-    fontFamily: "Poppins-Medium",
-    color: colors.grey(0.6),
-  },
-  cardImage: { width: 94, height: 94, borderRadius: 10 },
   cardInfo: {
-    flexDirection: "row",
-    gap: 5,
-    alignItems: "center",
-    marginTop: 5,
+    flexDirection: "column", // Menyusun baris tanggal dan lokasi secara vertikal di dalam sub-container
+    gap: 2,
   },
-  cardContent: {
-    gap: 10,
-    justifyContent: "center",
-    paddingRight: 10,
-    paddingLeft: 15,
-    flex: 1,
-    paddingVertical: 10,
+  infoRow: {
+    flexDirection: "row", // Menjaga posisi ikon dan teks agar sejajar horizontal
+    alignItems: "center",
+    gap: 5,
+  },
+  cardText: {
+    fontSize: 11,
+    fontFamily: "Poppins-Medium",
+    color: colors.grey(0.8),
   },
 });
