@@ -12,7 +12,6 @@ import { useNavigation } from "@react-navigation/native";
 import { colors } from "../../assets/theme";
 
 const AddEventForm = () => {
-  // Kategori disesuaikan dengan tema EvenFest
   const dataCategory = [
     { id: 1, name: "Cosplay" },
     { id: 2, name: "Exhibition" },
@@ -57,7 +56,6 @@ const AddEventForm = () => {
           gap: 12,
         }}
       >
-        {/* Input Nama Event */}
         <View style={textInput.borderDashed}>
           <TextInput
             placeholder="Nama Event (Contoh: Comic Frontier 18)"
@@ -68,7 +66,6 @@ const AddEventForm = () => {
           />
         </View>
 
-        {/* Input Lokasi */}
         <View style={textInput.borderDashed}>
           <TextInput
             placeholder="Lokasi (Contoh: UMM Dome, Malang)"
@@ -79,10 +76,9 @@ const AddEventForm = () => {
           />
         </View>
 
-        {/* Input Deskripsi Event */}
         <View style={[textInput.borderDashed, { minHeight: 200 }]}>
           <TextInput
-            placeholder="Deskripsi acara, harga tiket, atau guest star..."
+            placeholder="Deskripsi acara, harga tiket, dll..."
             value={eventData.content}
             onChangeText={(text) => handleChange("content", text)}
             placeholderTextColor={colors.grey(0.6)}
@@ -91,7 +87,6 @@ const AddEventForm = () => {
           />
         </View>
 
-        {/* Input Link Gambar Poster */}
         <View style={textInput.borderDashed}>
           <TextInput
             placeholder="Link URL Poster Acara"
@@ -102,7 +97,6 @@ const AddEventForm = () => {
           />
         </View>
 
-        {/* Pilihan Kategori */}
         <View style={textInput.borderDashed}>
           <Text style={category.title}>Kategori Acara</Text>
           <View style={category.container}>
@@ -136,7 +130,6 @@ const AddEventForm = () => {
         </View>
       </ScrollView>
 
-      {/* Tombol Simpan */}
       <View style={styles.bottomBar}>
         <Pressable
           style={({ pressed }) => [

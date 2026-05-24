@@ -16,6 +16,11 @@ import Discover from "../screens/Discover";
 import Bookmark from "../screens/Bookmark";
 import Profile from "../screens/Profile";
 import EventDetail from "../screens/EventDetail";
+import Search from "../screens/Search";
+import AddEventForm from "../screens/AddEventForm";
+import SplashScreen from "../screens/SplashScreen";
+import Register from "../screens/Register";
+import Login from "../screens/Login";
 
 const Tab = createBottomTabNavigator();
 const Stack = createStackNavigator();
@@ -77,7 +82,22 @@ function MainApp() {
 
 const Router = () => {
   return (
-    <Stack.Navigator>
+    <Stack.Navigator initialRouteName="SplashScreen">
+      <Stack.Screen
+        name="SplashScreen"
+        component={SplashScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="Register"
+        component={Register}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="Login"
+        component={Login}
+        options={{ headerShown: false }}
+      />
       <Stack.Screen
         name="MainApp"
         component={MainApp}
@@ -86,14 +106,18 @@ const Router = () => {
       <Stack.Screen
         name="EventDetail"
         component={EventDetail}
-        options={{
-          headerShown: false,
-          animationEnabled: true,
-          animationTypeForReplace: "pop",
-          gestureEnabled: true,
-          gestureDirection: "horizontal",
-          ...TransitionPresets.SlideFromRightIOS,
-        }}
+        options={{ headerShown: false, ...TransitionPresets.SlideFromRightIOS }}
+      />
+
+      <Stack.Screen
+        name="SearchPage"
+        component={Search}
+        options={{ headerShown: false, ...TransitionPresets.SlideFromRightIOS }}
+      />
+      <Stack.Screen
+        name="AddEvent"
+        component={AddEventForm}
+        options={{ headerShown: false, ...TransitionPresets.SlideFromRightIOS }}
       />
     </Stack.Navigator>
   );

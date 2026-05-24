@@ -5,26 +5,29 @@ import {
   Text,
   View,
   TouchableOpacity,
+  Pressable,
 } from "react-native";
-import { Settings } from "lucide-react-native";
+import { Settings, Edit } from "lucide-react-native";
 import { Image } from "expo-image";
 import { EventList } from "../data/events";
 import ItemVertical from "../components/ItemVertical";
 import { colors } from "../../assets/theme";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useNavigation } from "@react-navigation/native";
 
 const profileData = {
   profilePict:
-    "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQQFcutFwuxhZQojU4WkFP0knlX_OiK_ock1A&s",
+    "https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=500&auto=format&fit=crop",
   name: "Bagaskara Adhi P.",
   nim: "NIM. 2318090",
-  memberSince: "Februari, 2023",
+  memberSince: "Februari, 2026",
   attendedCount: 12,
   wishlistCount: 4,
   cosplanCount: 6,
 };
 
 const Profile = () => {
+  const navigation = useNavigation();
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
@@ -44,7 +47,6 @@ const Profile = () => {
             contentFit="cover"
             transition={200}
           />
-
           <View style={{ gap: 2, alignItems: "center" }}>
             <Text style={profileStyles.name}>{profileData.name}</Text>
             <Text style={profileStyles.info}>{profileData.nim}</Text>
@@ -53,7 +55,6 @@ const Profile = () => {
             </Text>
           </View>
 
-          {/* Menggunakan Susunan Flex Row untuk Kolom Statistik Acara Pengguna */}
           <View style={profileStyles.statsContainer}>
             <View style={profileStyles.statItem}>
               <Text style={profileStyles.sum}>{profileData.attendedCount}</Text>
@@ -68,7 +69,6 @@ const Profile = () => {
               <Text style={profileStyles.tag}>Cosplan</Text>
             </View>
           </View>
-
           <TouchableOpacity
             style={profileStyles.buttonEdit}
             activeOpacity={0.8}
@@ -86,6 +86,19 @@ const Profile = () => {
           </View>
         </View>
       </ScrollView>
+
+      <Pressable
+        style={({ pressed }) => [
+          styles.floatingButton,
+          {
+            opacity: pressed ? 0.8 : 1,
+            transform: [{ scale: pressed ? 0.95 : 1 }],
+          },
+        ]}
+        onPress={() => navigation.navigate("AddEvent")}
+      >
+        <Edit color={colors.white()} size={20} />
+      </Pressable>
     </SafeAreaView>
   );
 };
@@ -112,6 +125,15 @@ const styles = StyleSheet.create({
     marginBottom: 5,
   },
   eventList: { gap: 2 },
+  floatingButton: {
+    backgroundColor: colors.blue(),
+    padding: 15,
+    position: "absolute",
+    bottom: 24,
+    right: 24,
+    borderRadius: 15,
+    elevation: 8,
+  },
 });
 
 const profileStyles = StyleSheet.create({

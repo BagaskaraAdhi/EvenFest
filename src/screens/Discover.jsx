@@ -1,10 +1,18 @@
 import React from "react";
-import { StyleSheet, Text, View, ScrollView, FlatList } from "react-native";
+import {
+  StyleSheet,
+  Text,
+  View,
+  ScrollView,
+  FlatList,
+  Pressable,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Search } from "lucide-react-native";
 import { EventList } from "../data/events";
 import ItemVertical from "../components/ItemVertical";
 import { colors } from "../../assets/theme";
+import { useNavigation } from "@react-navigation/native";
 
 const searchHistoryData = [
   { id: 1, label: "Comifuro 18" },
@@ -23,15 +31,21 @@ const ItemRecent = ({ item }) => {
 };
 
 const Discover = () => {
+  const navigation = useNavigation();
+
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
-        <View style={styles.searchBar}>
+        {/* Diubah menjadi Pressable agar bisa diklik */}
+        <Pressable
+          onPress={() => navigation.navigate("SearchPage")}
+          style={styles.searchBar}
+        >
           <Search size={18} color={colors.grey(0.5)} />
           <Text style={styles.placeholder}>
             Cari jadwal event atau cosplay...
           </Text>
-        </View>
+        </Pressable>
       </View>
 
       <View style={recentStyles.container}>
