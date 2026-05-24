@@ -1,12 +1,19 @@
+import React from "react";
 import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
-import { colors } from "../../assets/theme";
 import { Image } from "expo-image";
 import { Bookmark } from "lucide-react-native";
+import { useNavigation } from "@react-navigation/native";
+import { colors } from "../../assets/theme";
 
-// Menerima Props item, isBookmarked, dan onPress
 const ItemHorizontal = ({ item, isBookmarked, onPress }) => {
+  const navigation = useNavigation();
+
   return (
-    <View style={styles.cardItem}>
+    <TouchableOpacity
+      style={styles.cardItem}
+      activeOpacity={0.9}
+      onPress={() => navigation.navigate("EventDetail", { eventId: item.id })}
+    >
       <Image
         style={styles.cardImage}
         source={{ uri: item.image }}
@@ -23,7 +30,7 @@ const ItemHorizontal = ({ item, isBookmarked, onPress }) => {
           </View>
           <View>
             <View style={styles.cardIcon}>
-              <TouchableOpacity onPress={onPress}>
+              <TouchableOpacity onPress={onPress} activeOpacity={0.7}>
                 <Bookmark
                   color={colors.white()}
                   fill={isBookmarked ? colors.white() : "transparent"}
@@ -34,7 +41,7 @@ const ItemHorizontal = ({ item, isBookmarked, onPress }) => {
           </View>
         </View>
       </View>
-    </View>
+    </TouchableOpacity>
   );
 };
 

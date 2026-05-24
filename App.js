@@ -1,11 +1,8 @@
 import React from "react";
-import { useFonts } from "expo-font";
+import { NavigationContainer } from "@react-navigation/native";
+import Router from "./src/navigation/Router";
 import { fontType } from "./assets/theme";
-
-import Home from "./src/screens/Home";
-import Discover from "./src/screens/Discover";
-import Bookmark from "./src/screens/Bookmark";
-import Profile from "./src/screens/Profile";
+import { useFonts } from "expo-font";
 
 export default function App() {
   const [loaded] = useFonts(fontType);
@@ -14,8 +11,9 @@ export default function App() {
     return null;
   }
 
-  // return <Home />;
-  // return <Discover />;
-  // return <Bookmark />;
-  return <Profile />;
+  return (
+    <NavigationContainer>
+      <Router />
+    </NavigationContainer>
+  );
 }

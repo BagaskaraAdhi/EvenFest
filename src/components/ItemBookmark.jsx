@@ -2,11 +2,18 @@ import React from "react";
 import { StyleSheet, Text, View, TouchableOpacity } from "react-native";
 import { CalendarDays, MapPin, Trash2 } from "lucide-react-native";
 import { Image } from "expo-image";
+import { useNavigation } from "@react-navigation/native";
 import { colors } from "../../assets/theme";
 
 const ItemBookmark = ({ item, onPress }) => {
+  const navigation = useNavigation();
+
   return (
-    <TouchableOpacity style={styles.cardItem} activeOpacity={0.9}>
+    <TouchableOpacity
+      style={styles.cardItem}
+      activeOpacity={0.9}
+      onPress={() => navigation.navigate("EventDetail", { eventId: item.id })}
+    >
       <View style={styles.imageWrapper}>
         <Image
           style={styles.cardImage}
@@ -14,12 +21,16 @@ const ItemBookmark = ({ item, onPress }) => {
           contentFit="cover"
           transition={200}
         />
-        {/* Menggunakan StyleSheet.absoluteFillObject untuk menumpuk badge kategori dan tombol hapus di atas gambar */}
         <View style={[StyleSheet.absoluteFillObject, styles.cardOverlay]}>
           <View style={styles.badgeCategory}>
             <Text style={styles.badgeLabel}>{item?.category}</Text>
           </View>
-          <TouchableOpacity style={styles.iconRemove} onPress={onPress}>
+          {/* Tombol hapus item dari bookmark menggunakan props 'onPress' bawaan */}
+          <TouchableOpacity
+            style={styles.iconRemove}
+            onPress={onPress}
+            activeOpacity={0.7}
+          >
             <Trash2 color={colors.white()} size={16} />
           </TouchableOpacity>
         </View>
@@ -71,7 +82,7 @@ const styles = StyleSheet.create({
   },
   cardOverlay: {
     flexDirection: "row",
-    justifyContent: "space-between", // Memisahkan posisi lencana kategori (kiri) dan ikon hapus (kanan)
+    justifyContent: "space-between",
     padding: 12,
   },
   badgeCategory: {
