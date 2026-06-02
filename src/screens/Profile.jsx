@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useCallback } from "react";
 import {
   ScrollView,
   StyleSheet,
@@ -6,14 +6,15 @@ import {
   View,
   TouchableOpacity,
   Pressable,
+  ActivityIndicator,
 } from "react-native";
 import { Settings, Edit } from "lucide-react-native";
 import { Image } from "expo-image";
-import { EventList } from "../data/events";
+import axios from "axios";
 import ItemVertical from "../components/ItemVertical";
 import { colors } from "../../assets/theme";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation, useFocusEffect } from "@react-navigation/native";
 
 const profileData = {
   profilePict:
@@ -28,6 +29,30 @@ const profileData = {
 
 const Profile = () => {
   const navigation = useNavigation();
+  const [eventData, setEventData] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  // Fungsi untuk mengambil data Event dari MockAPI
+  const getDataEvent = async () => {
+    try {
+      const response = await axios.get(
+        "https://6a02c3f00d92f63dd2540678.mockapi.io/events",
+      );
+      setEventData(response.data);
+      setLoading(false);
+    } catch (error) {
+      console.error(error);
+      setLoading(false);
+    }
+  };
+
+  useFocusEffect(
+    useCallback(() => {
+      setLoading(true);
+      getDataEvent();
+    }, []),
+  );
+
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
@@ -80,9 +105,19 @@ const Profile = () => {
         <View style={styles.historySection}>
           <Text style={styles.sectionTitle}>Riwayat Kunjungan Acara</Text>
           <View style={styles.eventList}>
-            {EventList.slice(2, 4).map((item, index) => (
-              <ItemVertical item={item} key={index} />
-            ))}
+            {/* Tampilkan Loading Indicator jika data masih diambil, jika selesai maka map data dari API */}
+            {loading ? (
+              <ActivityIndicator
+                size="large"
+                color={colors.blue()}
+                style={{ marginTop: 20 }}
+              />
+            ) : (
+              // Menggunakan .slice(0, 3) agar riwayat yang tampil dibatasi maksimal 3 terbaru supaya profil tidak terlalu panjang
+              eventData
+                .slice(0, 3)
+                .map((item, index) => <ItemVertical item={item} key={index} />)
+            )}
           </View>
         </View>
       </ScrollView>
@@ -124,7 +159,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     marginBottom: 5,
   },
-  eventList: { gap: 2 },
+  eventList: { gap: 2, paddingBottom: 20 },
   floatingButton: {
     backgroundColor: colors.blue(),
     padding: 15,

@@ -1,7 +1,7 @@
 import React from "react";
 import { StyleSheet, Text, View, TouchableOpacity } from "react-native";
-import { CalendarDays, MapPin, Trash2 } from "lucide-react-native";
 import { Image } from "expo-image";
+import { CalendarDays, MapPin, Trash2 } from "lucide-react-native";
 import { useNavigation } from "@react-navigation/native";
 import { colors } from "../../assets/theme";
 
@@ -11,52 +11,46 @@ const ItemBookmark = ({ item, onPress }) => {
   return (
     <TouchableOpacity
       style={styles.cardItem}
-      activeOpacity={0.9}
+      activeOpacity={0.7}
       onPress={() => navigation.navigate("EventDetail", { eventId: item.id })}
     >
-      <View style={styles.imageWrapper}>
-        <Image
-          style={styles.cardImage}
-          source={{ uri: item?.image }}
-          contentFit="cover"
-          transition={200}
-        />
-        <View style={[StyleSheet.absoluteFillObject, styles.cardOverlay]}>
-          <View style={styles.badgeCategory}>
-            <Text style={styles.badgeLabel}>{item?.category}</Text>
-          </View>
-          {/* Tombol hapus item dari bookmark menggunakan props 'onPress' bawaan */}
-          <TouchableOpacity
-            style={styles.iconRemove}
-            onPress={onPress}
-            activeOpacity={0.7}
-          >
-            <Trash2 color={colors.white()} size={16} />
-          </TouchableOpacity>
+      <Image
+        style={styles.cardImage}
+        source={{ uri: item.image }}
+        contentFit="cover"
+        transition={200}
+      />
+      <View style={styles.cardContent}>
+        <View style={styles.textWrapper}>
+          <Text style={styles.cardCategory}>
+            {typeof item.category === "object"
+              ? item.category?.name
+              : item.category}
+          </Text>
+          <Text style={styles.cardTitle} numberOfLines={2}>
+            {item.title}
+          </Text>
         </View>
-      </View>
-
-      <View style={styles.textContainer}>
-        <Text style={styles.eventTitle} numberOfLines={1}>
-          {item?.title}
-        </Text>
-        <Text style={styles.eventDescription} numberOfLines={2}>
-          {item?.description}
-        </Text>
 
         <View style={styles.cardInfo}>
           <View style={styles.infoRow}>
-            <CalendarDays size={14} color={colors.grey(0.6)} />
-            <Text style={styles.cardText}>{item?.date}</Text>
+            <CalendarDays size={12} color={colors.grey(0.7)} />
+            <Text style={styles.cardText}>
+              {item.createdAt ? "Baru saja dimuat" : item.date}
+            </Text>
           </View>
           <View style={styles.infoRow}>
-            <MapPin size={14} color={colors.grey(0.6)} />
+            <MapPin size={12} color={colors.grey(0.7)} />
             <Text style={styles.cardText} numberOfLines={1}>
-              {item?.location}
+              {item.location}
             </Text>
           </View>
         </View>
       </View>
+
+      <TouchableOpacity style={styles.deleteButton} onPress={onPress}>
+        <Trash2 size={20} color={colors.red()} />
+      </TouchableOpacity>
     </TouchableOpacity>
   );
 };
@@ -66,72 +60,45 @@ export default ItemBookmark;
 const styles = StyleSheet.create({
   cardItem: {
     backgroundColor: colors.white(),
-    borderRadius: 15,
-    overflow: "hidden",
-    marginBottom: 15,
-    elevation: 2,
-  },
-  imageWrapper: {
-    position: "relative",
-    width: "100%",
-    height: 140,
-  },
-  cardImage: {
-    width: "100%",
-    height: "100%",
-  },
-  cardOverlay: {
     flexDirection: "row",
+    borderRadius: 12,
+    marginVertical: 8,
+    padding: 10,
+    elevation: 3,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 2,
+  },
+  cardImage: { width: 90, height: 90, borderRadius: 8 },
+  cardContent: {
+    flex: 1,
+    marginLeft: 15,
     justifyContent: "space-between",
-    padding: 12,
+    paddingVertical: 2,
   },
-  badgeCategory: {
-    backgroundColor: colors.white(),
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-    borderRadius: 20,
-    alignSelf: "flex-start",
-  },
-  badgeLabel: {
+  textWrapper: { gap: 2 },
+  cardCategory: {
+    color: colors.blue(),
     fontSize: 10,
     fontFamily: "Poppins-SemiBold",
-    color: colors.blue(),
   },
-  iconRemove: {
-    backgroundColor: "rgba(235, 87, 87, 0.8)",
-    padding: 6,
-    borderRadius: 8,
-    alignSelf: "flex-start",
-  },
-  textContainer: {
-    padding: 15,
-    gap: 6,
-  },
-  eventTitle: {
-    fontSize: 16,
+  cardTitle: {
+    fontSize: 14,
     fontFamily: "Poppins-Bold",
     color: colors.black(),
+    paddingRight: 10,
   },
-  eventDescription: {
-    fontSize: 12,
-    lineHeight: 18,
+  cardInfo: { flexDirection: "column", gap: 2 },
+  infoRow: { flexDirection: "row", alignItems: "center", gap: 5 },
+  cardText: {
+    fontSize: 11,
     fontFamily: "Poppins-Medium",
     color: colors.grey(0.8),
   },
-  cardInfo: {
-    flexDirection: "row",
-    gap: 15,
+  deleteButton: {
+    justifyContent: "center",
     alignItems: "center",
-    marginTop: 5,
-  },
-  infoRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-  },
-  cardText: {
-    fontSize: 12,
-    fontFamily: "Poppins-Regular",
-    color: colors.grey(),
+    paddingHorizontal: 10,
   },
 });

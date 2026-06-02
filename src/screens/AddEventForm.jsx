@@ -6,10 +6,12 @@ import {
   Pressable,
   StyleSheet,
   ScrollView,
+  ActivityIndicator,
 } from "react-native";
 import { ArrowLeft } from "lucide-react-native";
 import { useNavigation } from "@react-navigation/native";
 import { colors } from "../../assets/theme";
+import axios from "axios";
 
 const AddEventForm = () => {
   const dataCategory = [
@@ -29,6 +31,7 @@ const AddEventForm = () => {
   });
 
   const [image, setImage] = useState(null);
+  const [loading, setLoading] = useState(false);
   const navigation = useNavigation();
 
   const handleChange = (key, value) => {
@@ -38,13 +41,42 @@ const AddEventForm = () => {
     });
   };
 
+  const handleUpload = async () => {
+    if (
+      !eventData.title ||
+      !eventData.location ||
+      !eventData.content ||
+      !eventData.category.name
+    ) {
+      alert("Harap isi semua data formulir terlebih dahulu!");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      await axios.post("https://6a02c3f00d92f63dd2540678.mockapi.io/events", {
+        title: eventData.title,
+        location: eventData.location,
+        content: eventData.content,
+        category: eventData.category,
+        image: image,
+        createdAt: new Date(),
+      });
+      setLoading(false);
+      navigation.navigate("MainApp", { screen: "Home" });
+    } catch (e) {
+      console.log(e);
+      setLoading(false);
+    }
+  };
+
   return (
     <View style={styles.container}>
       <View style={styles.header}>
         <Pressable onPress={() => navigation.goBack()}>
           <ArrowLeft color={colors.black()} size={24} />
         </Pressable>
-        <View style={{ flex: 1, alignItems: "center" }}>
+        <View style={{ flex: 1, alignItems: "center", marginRight: 24 }}>
           <Text style={styles.title}>Tambah Event Baru</Text>
         </View>
       </View>
@@ -52,7 +84,7 @@ const AddEventForm = () => {
       <ScrollView
         contentContainerStyle={{
           paddingHorizontal: 24,
-          paddingVertical: 10,
+          paddingVertical: 20,
           gap: 12,
         }}
       >
@@ -78,7 +110,7 @@ const AddEventForm = () => {
 
         <View style={[textInput.borderDashed, { minHeight: 200 }]}>
           <TextInput
-            placeholder="Deskripsi acara, harga tiket, dll..."
+            placeholder="Deskripsi acara, harga tiket, atau guest star..."
             value={eventData.content}
             onChangeText={(text) => handleChange("content", text)}
             placeholderTextColor={colors.grey(0.6)}
@@ -136,11 +168,17 @@ const AddEventForm = () => {
             styles.button,
             { opacity: pressed ? 0.8 : 1 },
           ]}
-          onPress={() => console.log("Data Event:", eventData)}
+          onPress={handleUpload}
         >
           <Text style={styles.buttonLabel}>Publikasi Event</Text>
         </Pressable>
       </View>
+
+      {loading && (
+        <View style={styles.loadingOverlay}>
+          <ActivityIndicator size="large" color={colors.blue()} />
+        </View>
+      )}
     </View>
   );
 };
@@ -154,9 +192,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     height: 52,
-    elevation: 8,
-    paddingTop: 8,
-    paddingBottom: 4,
+    elevation: 2,
+    backgroundColor: colors.white(),
   },
   title: { fontFamily: "Poppins-Bold", fontSize: 16, color: colors.black() },
   bottomBar: {
@@ -164,7 +201,8 @@ const styles = StyleSheet.create({
     alignItems: "flex-end",
     paddingHorizontal: 24,
     paddingVertical: 10,
-    elevation: 5,
+    borderTopWidth: 0.5,
+    borderTopColor: colors.grey(0.1),
   },
   button: {
     paddingHorizontal: 20,
@@ -176,6 +214,17 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontFamily: "Poppins-SemiBold",
     color: colors.white(),
+  },
+  loadingOverlay: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: "rgba(0,0,0,0.4)",
+    justifyContent: "center",
+    alignItems: "center",
+    zIndex: 2000,
   },
 });
 

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useCallback } from "react";
 import {
   StyleSheet,
   Text,
@@ -6,13 +6,15 @@ import {
   ScrollView,
   FlatList,
   Pressable,
+  ActivityIndicator,
+  RefreshControl,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Search } from "lucide-react-native";
-import { EventList } from "../data/events";
 import ItemVertical from "../components/ItemVertical";
 import { colors } from "../../assets/theme";
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation, useFocusEffect } from "@react-navigation/native";
+import axios from "axios";
 
 const searchHistoryData = [
   { id: 1, label: "Comifuro 18" },
@@ -32,11 +34,41 @@ const ItemRecent = ({ item }) => {
 
 const Discover = () => {
   const navigation = useNavigation();
+  const [eventData, setEventData] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+
+  // Fungsi untuk mengambil data Event dari MockAPI
+  const getDataEvent = async () => {
+    try {
+      const response = await axios.get(
+        "https://6a02c3f00d92f63dd2540678.mockapi.io/events",
+      );
+      setEventData(response.data);
+      setLoading(false);
+    } catch (error) {
+      console.error(error);
+      setLoading(false);
+    }
+  };
+
+  // Fungsi untuk pull-to-refresh
+  const onRefresh = useCallback(() => {
+    setRefreshing(true);
+    getDataEvent().then(() => setRefreshing(false));
+  }, []);
+
+  // Memanggil API setiap kali tab Discover dibuka
+  useFocusEffect(
+    useCallback(() => {
+      setLoading(true);
+      getDataEvent();
+    }, []),
+  );
 
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
-        {/* Diubah menjadi Pressable agar bisa diklik */}
         <Pressable
           onPress={() => navigation.navigate("SearchPage")}
           style={styles.searchBar}
@@ -61,12 +93,25 @@ const Discover = () => {
         />
       </View>
 
-      <ScrollView showsVerticalScrollIndicator={false}>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        }
+      >
         <Text style={styles.sectionTitle}>Rekomendasi Acara</Text>
         <View style={styles.listCard}>
-          {EventList.map((item, index) => (
-            <ItemVertical item={item} key={index} />
-          ))}
+          {loading ? (
+            <ActivityIndicator
+              size="large"
+              color={colors.blue()}
+              style={{ marginTop: 40 }}
+            />
+          ) : (
+            eventData.map((item, index) => (
+              <ItemVertical item={item} key={index} />
+            ))
+          )}
         </View>
       </ScrollView>
     </SafeAreaView>

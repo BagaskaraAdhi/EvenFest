@@ -21,6 +21,7 @@ import AddEventForm from "../screens/AddEventForm";
 import SplashScreen from "../screens/SplashScreen";
 import Register from "../screens/Register";
 import Login from "../screens/Login";
+import EditEventForm from "../screens/EditEventForm";
 
 const Tab = createBottomTabNavigator();
 const Stack = createStackNavigator();
@@ -118,6 +119,11 @@ const Router = () => {
         name="AddEvent"
         component={AddEventForm}
         options={{ headerShown: false, ...TransitionPresets.SlideFromRightIOS }}
+      />
+      <Stack.Screen
+        name="EditEvent"
+        component={EditEventForm}
+        options={{ headerShown: false }}
       />
     </Stack.Navigator>
   );

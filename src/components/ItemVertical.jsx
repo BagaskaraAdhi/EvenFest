@@ -22,7 +22,12 @@ const ItemVertical = ({ item }) => {
       />
       <View style={styles.cardContent}>
         <View style={styles.textWrapper}>
-          <Text style={styles.cardCategory}>{item.category}</Text>
+          <Text style={styles.cardCategory}>
+            {typeof item.category === "object"
+              ? item.category?.name
+              : item.category}
+          </Text>
+
           <Text style={styles.cardTitle} numberOfLines={1}>
             {item.title}
           </Text>
@@ -31,7 +36,9 @@ const ItemVertical = ({ item }) => {
         <View style={styles.cardInfo}>
           <View style={styles.infoRow}>
             <CalendarDays size={12} color={colors.grey(0.7)} />
-            <Text style={styles.cardText}>{item.date}</Text>
+            <Text style={styles.cardText}>
+              {item.createdAt ? "Baru saja" : item.date}
+            </Text>
           </View>
           <View style={styles.infoRow}>
             <MapPin size={12} color={colors.grey(0.7)} />
@@ -57,20 +64,14 @@ const styles = StyleSheet.create({
     padding: 10,
     elevation: 2,
   },
-  cardImage: {
-    width: 85,
-    height: 85,
-    borderRadius: 8,
-  },
+  cardImage: { width: 85, height: 85, borderRadius: 8 },
   cardContent: {
     flex: 1,
     marginLeft: 15,
     justifyContent: "space-between",
     paddingVertical: 2,
   },
-  textWrapper: {
-    gap: 2,
-  },
+  textWrapper: { gap: 2 },
   cardCategory: {
     color: colors.blue(),
     fontSize: 10,
@@ -81,15 +82,8 @@ const styles = StyleSheet.create({
     fontFamily: "Poppins-Bold",
     color: colors.black(),
   },
-  cardInfo: {
-    flexDirection: "column",
-    gap: 2,
-  },
-  infoRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-  },
+  cardInfo: { flexDirection: "column", gap: 2 },
+  infoRow: { flexDirection: "row", alignItems: "center", gap: 5 },
   cardText: {
     fontSize: 11,
     fontFamily: "Poppins-Medium",
