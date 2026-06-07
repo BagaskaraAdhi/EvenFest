@@ -14,7 +14,7 @@ import { Ticket } from "lucide-react-native";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { colors } from "../../assets/theme";
 import ItemVertical from "../components/ItemVertical";
-import axios from "axios";
+import { supabase } from "../libs/supabase"; // Import Supabase
 
 export default function Home() {
   const [eventData, setEventData] = useState([]);
@@ -28,10 +28,9 @@ export default function Home() {
 
   const getDataEvent = async () => {
     try {
-      const response = await axios.get(
-        "https://6a02c3f00d92f63dd2540678.mockapi.io/events",
-      );
-      setEventData(response.data);
+      const { data, error } = await supabase.from("events").select("*");
+      if (error) throw error;
+      setEventData(data);
       setLoading(false);
     } catch (error) {
       console.error(error);
@@ -129,11 +128,6 @@ const styles = StyleSheet.create({
     paddingTop: 10,
     paddingBottom: 5,
     backgroundColor: colors.white(),
-  },
-  greetingText: {
-    fontFamily: "Poppins-Medium",
-    fontSize: 13,
-    color: colors.grey(),
   },
   title: { fontSize: 26, fontFamily: "Poppins-Black", color: colors.black() },
   iconButton: { backgroundColor: colors.blue(), padding: 10, borderRadius: 50 },

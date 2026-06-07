@@ -1,65 +1,80 @@
-import { StyleSheet, Text, View } from "react-native";
-import { colors } from "../../assets/theme";
-import { useNavigation } from "@react-navigation/native";
 import React, { useEffect } from "react";
+import { StyleSheet, Text, View, ActivityIndicator } from "react-native";
+import { useNavigation } from "@react-navigation/native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { colors } from "../../assets/theme";
 
-const SplashScreen = () => {
+export default function SplashScreen() {
   const navigation = useNavigation();
 
   useEffect(() => {
-    setTimeout(() => {
-      navigation.replace("Login");
-    }, 1500);
+    checkToken();
   }, []);
+
+  const checkToken = async () => {
+    try {
+      const userDataJSON = await AsyncStorage.getItem("userData");
+
+      if (userDataJSON) {
+        const userData = JSON.parse(userDataJSON);
+        const { token, expires } = userData;
+
+        if (token && expires) {
+          const currentTime = new Date().getTime();
+          if (currentTime <= expires) {
+            setTimeout(() => {
+              navigation.replace("MainApp");
+            }, 1500);
+          } else {
+            setTimeout(() => {
+              navigation.replace("Login");
+            }, 1500);
+          }
+        } else {
+          setTimeout(() => {
+            navigation.replace("Login");
+          }, 1500);
+        }
+      } else {
+        setTimeout(() => {
+          navigation.replace("Login");
+        }, 1500);
+      }
+    } catch (error) {
+      console.error("Error retrieving token data:", error);
+      setTimeout(() => {
+        navigation.replace("Login");
+      }, 1500);
+    }
+  };
 
   return (
     <View style={styles.container}>
       <Text style={styles.logo}>EvenFest.</Text>
-      <View style={styles.infoContainer}>
-        <Text style={[styles.info, { fontFamily: "Poppins-Regular" }]}>
-          Presented By
-        </Text>
-        <Text
-          style={[
-            styles.info,
-            { fontFamily: "Poppins-SemiBold", textAlign: "center" },
-          ]}
-        >
-          Bagaskara Adhi Pradana
-        </Text>
-        <Text
-          style={[
-            styles.info,
-            { fontFamily: "Poppins-SemiBold", textAlign: "center" },
-          ]}
-        >
-          2318090
-        </Text>
+      <ActivityIndicator
+        size="small"
+        color={colors.blue()}
+        style={{ marginTop: 20 }}
+      />
+      <View style={styles.footer}>
+        <Text style={styles.footerText}>Presented By Bagaskara</Text>
       </View>
     </View>
   );
-};
-
-export default SplashScreen;
+}
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.white(),
     justifyContent: "center",
-  },
-  logo: {
-    fontSize: 48,
-    fontFamily: "Poppins-ExtraBold",
-    color: colors.blue(),
-    alignSelf: "center",
-  },
-  infoContainer: {
     alignItems: "center",
-    position: "absolute",
-    bottom: 24,
-    left: 0,
-    right: 0,
   },
-  info: { fontSize: 12, color: colors.grey(0.6) },
+  logo: { fontSize: 32, fontFamily: "Poppins-Black", color: colors.blue() },
+  footer: { position: "absolute", bottom: 30 },
+  footerText: {
+    fontSize: 12,
+    fontFamily: "Poppins-Medium",
+    color: colors.grey(),
+  },
 });

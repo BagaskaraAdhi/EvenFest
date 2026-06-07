@@ -15,6 +15,7 @@ import ItemVertical from "../components/ItemVertical";
 import { colors } from "../../assets/theme";
 import { useNavigation, useFocusEffect } from "@react-navigation/native";
 import axios from "axios";
+import { supabase } from "../libs/supabase";
 
 const searchHistoryData = [
   { id: 1, label: "Comifuro 18" },
@@ -38,13 +39,12 @@ const Discover = () => {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
-  // Fungsi untuk mengambil data Event dari MockAPI
   const getDataEvent = async () => {
     try {
-      const response = await axios.get(
-        "https://6a02c3f00d92f63dd2540678.mockapi.io/events",
-      );
-      setEventData(response.data);
+      const { data, error } = await supabase.from("events").select("*");
+      if (error) throw error;
+
+      setEventData(data);
       setLoading(false);
     } catch (error) {
       console.error(error);

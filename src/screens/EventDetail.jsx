@@ -24,7 +24,7 @@ import {
 import { useNavigation } from "@react-navigation/native";
 import { Image } from "expo-image";
 import { colors } from "../../assets/theme";
-import axios from "axios";
+import { supabase } from "../libs/supabase"; // Import Supabase
 
 const EventDetail = ({ route }) => {
   const { eventId } = route.params;
@@ -41,7 +41,6 @@ const EventDetail = ({ route }) => {
 
   const scrollY = useRef(new Animated.Value(0)).current;
   const diffClampY = Animated.diffClamp(scrollY, 0, 52);
-
   const headerY = diffClampY.interpolate({
     inputRange: [0, 52],
     outputRange: [0, -52],
@@ -57,11 +56,13 @@ const EventDetail = ({ route }) => {
 
   const getEventById = async () => {
     try {
-      // ✅ LINK SUDAH DIPERBAIKI MENGGUNAKAN MOCKAPI MILIKMU
-      const response = await axios.get(
-        `https://6a02c3f00d92f63dd2540678.mockapi.io/events/${eventId}`,
-      );
-      setSelectedEvent(response.data);
+      const { data, error } = await supabase
+        .from("events")
+        .select("*")
+        .eq("id", eventId)
+        .single();
+      if (error) throw error;
+      setSelectedEvent(data);
       setLoading(false);
     } catch (error) {
       console.error(error);
@@ -81,9 +82,11 @@ const EventDetail = ({ route }) => {
           onPress: async () => {
             try {
               setLoading(true);
-              await axios.delete(
-                `https://6a02c3f00d92f63dd2540678.mockapi.io/events/${eventId}`,
-              );
+              const { error } = await supabase
+                .from("events")
+                .delete()
+                .eq("id", eventId);
+              if (error) throw error;
               setLoading(false);
               navigation.navigate("MainApp", { screen: "Home" });
             } catch (error) {
@@ -177,12 +180,10 @@ const EventDetail = ({ route }) => {
         </View>
 
         <Text style={styles.title}>{selectedEvent.title}</Text>
-
         <View style={styles.locationWrapper}>
           <MapPin size={16} color={colors.grey(0.8)} />
           <Text style={styles.location}>{selectedEvent.location}</Text>
         </View>
-
         <Text style={styles.content}>{selectedEvent.content}</Text>
       </Animated.ScrollView>
 
@@ -200,11 +201,9 @@ const EventDetail = ({ route }) => {
             size={26}
           />
         </TouchableOpacity>
-
         <TouchableOpacity style={styles.joinButton}>
           <Text style={styles.joinText}>Daftar Hadir</Text>
         </TouchableOpacity>
-
         <TouchableOpacity onPress={() => toggleIcon("bookmarked")}>
           <Bookmark
             color={iconStates.bookmarked.color}

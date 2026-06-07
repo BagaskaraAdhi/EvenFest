@@ -7,48 +7,95 @@ import {
   TouchableOpacity,
   Pressable,
   ActivityIndicator,
+  RefreshControl,
 } from "react-native";
 import { Settings, Edit } from "lucide-react-native";
 import { Image } from "expo-image";
-import axios from "axios";
 import ItemVertical from "../components/ItemVertical";
 import { colors } from "../../assets/theme";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useNavigation, useFocusEffect } from "@react-navigation/native";
+import { useActionSheet } from "@expo/react-native-action-sheet";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { supabase } from "../libs/supabase";
+import { formatDate } from "../utils/formatDate";
 
-const profileData = {
-  profilePict:
-    "https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=500&auto=format&fit=crop",
-  name: "Bagaskara Adhi P.",
-  nim: "NIM. 2318090",
-  memberSince: "Februari, 2026",
-  attendedCount: 12,
-  wishlistCount: 4,
-  cosplanCount: 6,
-};
-
-const Profile = () => {
+export default function Profile() {
   const navigation = useNavigation();
+  const { showActionSheetWithOptions } = useActionSheet(); // Modul Logout [cite: 74]
+  const [profileData, setProfileData] = useState(null);
   const [eventData, setEventData] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
 
-  // Fungsi untuk mengambil data Event dari MockAPI
+  // Fungsi Logout [cite: 74]
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    await AsyncStorage.removeItem("userData");
+    navigation.reset({ index: 0, routes: [{ name: "Login" }] });
+  };
+
+  const openActionSheet = () => {
+    const options = ["Log out", "Batal"];
+    const destructiveButtonIndex = 0;
+    const cancelButtonIndex = 1;
+
+    showActionSheetWithOptions(
+      { options, cancelButtonIndex, destructiveButtonIndex },
+      (selectedIndex) => {
+        if (selectedIndex === 0) {
+          handleLogout();
+        }
+      },
+    );
+  };
+
+  // Mengambil Profil Pengguna [cite: 74]
+  const getDataProfile = async () => {
+    try {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (user) {
+        const { data, error } = await supabase
+          .from("users")
+          .select("*")
+          .eq("id", user.id)
+          .single();
+        if (error) throw error;
+        setProfileData(data);
+      }
+    } catch (error) {
+      console.error("Error fetching profile:", error.message);
+    }
+  };
+
+  // Mengambil Riwayat Event (Diganti dari blogs ke events) [cite: 78]
   const getDataEvent = async () => {
     try {
-      const response = await axios.get(
-        "https://6a02c3f00d92f63dd2540678.mockapi.io/events",
-      );
-      setEventData(response.data);
-      setLoading(false);
+      const { data, error } = await supabase.from("events").select("*");
+      if (error) throw error;
+      setEventData(data);
     } catch (error) {
       console.error(error);
+    } finally {
       setLoading(false);
     }
   };
 
+  const onRefresh = useCallback(() => {
+    setRefreshing(true);
+    setTimeout(() => {
+      getDataProfile();
+      getDataEvent();
+      setRefreshing(false);
+    }, 1500);
+  }, []);
+
   useFocusEffect(
     useCallback(() => {
       setLoading(true);
+      getDataProfile();
       getDataEvent();
     }, []),
   );
@@ -56,7 +103,7 @@ const Profile = () => {
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
-        <TouchableOpacity activeOpacity={0.7}>
+        <TouchableOpacity activeOpacity={0.7} onPress={openActionSheet}>
           <Settings color={colors.black()} size={24} />
         </TouchableOpacity>
       </View>
@@ -64,59 +111,77 @@ const Profile = () => {
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        }
       >
-        <View style={styles.profileHeader}>
-          <Image
-            style={profileStyles.pic}
-            source={{ uri: profileData.profilePict }}
-            contentFit="cover"
-            transition={200}
-          />
-          <View style={{ gap: 2, alignItems: "center" }}>
-            <Text style={profileStyles.name}>{profileData.name}</Text>
-            <Text style={profileStyles.info}>{profileData.nim}</Text>
-            <Text style={profileStyles.subInfo}>
-              Anggota sejak {profileData.memberSince}
-            </Text>
-          </View>
+        {profileData && (
+          <View style={styles.profileHeader}>
+            <Image
+              style={profileStyles.pic}
+              source={{ uri: profileData.photo_url }}
+              contentFit="cover"
+              transition={200}
+            />
+            <View style={{ gap: 2, alignItems: "center" }}>
+              <Text style={profileStyles.name}>{profileData.full_name}</Text>
+              <Text style={profileStyles.subInfo}>
+                Anggota sejak {formatDate(profileData.created_at)}
+              </Text>
+            </View>
 
-          <View style={profileStyles.statsContainer}>
-            <View style={profileStyles.statItem}>
-              <Text style={profileStyles.sum}>{profileData.attendedCount}</Text>
-              <Text style={profileStyles.tag}>Hadir</Text>
+            <View style={profileStyles.statsContainer}>
+              <View style={profileStyles.statItem}>
+                <Text style={profileStyles.sum}>{profileData.total_post}</Text>
+                <Text style={profileStyles.tag}>Postingan</Text>
+              </View>
+              <View style={profileStyles.statItem}>
+                <Text style={profileStyles.sum}>
+                  {profileData.following_count}
+                </Text>
+                <Text style={profileStyles.tag}>Mengikuti</Text>
+              </View>
+              <View style={profileStyles.statItem}>
+                <Text style={profileStyles.sum}>
+                  {profileData.followers_count}
+                </Text>
+                <Text style={profileStyles.tag}>Pengikut</Text>
+              </View>
             </View>
-            <View style={profileStyles.statItem}>
-              <Text style={profileStyles.sum}>{profileData.wishlistCount}</Text>
-              <Text style={profileStyles.tag}>Wishlist</Text>
-            </View>
-            <View style={profileStyles.statItem}>
-              <Text style={profileStyles.sum}>{profileData.cosplanCount}</Text>
-              <Text style={profileStyles.tag}>Cosplan</Text>
-            </View>
+
+            <TouchableOpacity
+              style={profileStyles.buttonEdit}
+              activeOpacity={0.8}
+            >
+              <Text style={profileStyles.buttonText}>Edit Profil</Text>
+            </TouchableOpacity>
           </View>
-          <TouchableOpacity
-            style={profileStyles.buttonEdit}
-            activeOpacity={0.8}
-          >
-            <Text style={profileStyles.buttonText}>Edit Profil</Text>
-          </TouchableOpacity>
-        </View>
+        )}
 
         <View style={styles.historySection}>
-          <Text style={styles.sectionTitle}>Riwayat Kunjungan Acara</Text>
+          <Text style={styles.sectionTitle}>Semua Acara</Text>
           <View style={styles.eventList}>
-            {/* Tampilkan Loading Indicator jika data masih diambil, jika selesai maka map data dari API */}
             {loading ? (
               <ActivityIndicator
                 size="large"
                 color={colors.blue()}
                 style={{ marginTop: 20 }}
               />
+            ) : eventData.length > 0 ? (
+              eventData.map((item, index) => (
+                <ItemVertical item={item} key={index} />
+              ))
             ) : (
-              // Menggunakan .slice(0, 3) agar riwayat yang tampil dibatasi maksimal 3 terbaru supaya profil tidak terlalu panjang
-              eventData
-                .slice(0, 3)
-                .map((item, index) => <ItemVertical item={item} key={index} />)
+              <Text
+                style={{
+                  textAlign: "center",
+                  marginTop: 20,
+                  fontFamily: "Poppins-Medium",
+                  color: colors.grey(),
+                }}
+              >
+                Belum ada acara.
+              </Text>
             )}
           </View>
         </View>
@@ -136,9 +201,7 @@ const Profile = () => {
       </Pressable>
     </SafeAreaView>
   );
-};
-
-export default Profile;
+}
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.white() },
@@ -174,7 +237,6 @@ const styles = StyleSheet.create({
 const profileStyles = StyleSheet.create({
   pic: { width: 100, height: 100, borderRadius: 50 },
   name: { color: colors.black(), fontSize: 18, fontFamily: "Poppins-Bold" },
-  info: { fontSize: 13, fontFamily: "Poppins-SemiBold", color: colors.blue() },
   subInfo: {
     fontSize: 11,
     fontFamily: "Poppins-Regular",

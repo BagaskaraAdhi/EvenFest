@@ -7,11 +7,15 @@ import {
   StyleSheet,
   ScrollView,
   ActivityIndicator,
+  Alert,
 } from "react-native";
-import { ArrowLeft } from "lucide-react-native";
+import { ArrowLeft, Image as ImageIcon } from "lucide-react-native";
 import { useNavigation } from "@react-navigation/native";
 import { colors } from "../../assets/theme";
-import axios from "axios";
+import { supabase } from "../libs/supabase";
+import { Image } from "expo-image";
+import * as ImagePicker from "expo-image-picker";
+import * as ImageManipulator from "expo-image-manipulator";
 
 const AddEventForm = () => {
   const dataCategory = [
@@ -29,44 +33,101 @@ const AddEventForm = () => {
     location: "",
     category: {},
   });
-
   const [image, setImage] = useState(null);
   const [loading, setLoading] = useState(false);
   const navigation = useNavigation();
 
-  const handleChange = (key, value) => {
-    setEventData({
-      ...eventData,
-      [key]: value,
+  const handleChange = (key, value) =>
+    setEventData({ ...eventData, [key]: value });
+
+  // FUNGSI MEMILIH GAMBAR DARI GALERI
+  const handleImagePick = async () => {
+    const permissionResult =
+      await ImagePicker.requestMediaLibraryPermissionsAsync();
+
+    if (!permissionResult.granted) {
+      Alert.alert(
+        "Izin Akses",
+        "Aplikasi memerlukan izin untuk mengakses galeri foto.",
+      );
+      return;
+    }
+
+    let result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsEditing: true,
+      aspect: [16, 9],
+      quality: 1,
     });
+
+    if (!result.canceled) {
+      const manipulatedResult = await ImageManipulator.manipulateAsync(
+        result.assets[0].uri,
+        [{ resize: { width: 1080 } }],
+        { compress: 0.8, format: ImageManipulator.SaveFormat.JPEG },
+      );
+      setImage(manipulatedResult.uri);
+    }
   };
 
+  // FUNGSI UPLOAD STORAGE & INSERT KE DATABASE SUPABASE
   const handleUpload = async () => {
     if (
       !eventData.title ||
       !eventData.location ||
       !eventData.content ||
-      !eventData.category.name
+      !eventData.category.name ||
+      !image
     ) {
-      alert("Harap isi semua data formulir terlebih dahulu!");
+      Alert.alert(
+        "Peringatan",
+        "Harap isi semua data formulir dan pilih gambar poster!",
+      );
       return;
     }
 
     setLoading(true);
     try {
-      await axios.post("https://6a02c3f00d92f63dd2540678.mockapi.io/events", {
+      // 1. Upload ke Bucket 'eventfest'
+      let filename = image.substring(image.lastIndexOf("/") + 1);
+      const extension = filename.split(".").pop();
+      filename = Date.now() + "." + extension;
+
+      const fileImage = await fetch(image);
+      const arrayBuffer = await fileImage.arrayBuffer();
+
+      const { error: uploadError } = await supabase.storage
+        .from("eventFest") // PASTIKAN NAMA BUCKET SUDAH DIBUAT
+        .upload(filename, arrayBuffer, { contentType: "image/jpeg" });
+
+      if (uploadError) throw uploadError;
+
+      // 2. Dapatkan Public URL
+      const {
+        data: { publicUrl },
+      } = supabase.storage.from("eventFest").getPublicUrl(filename);
+
+      // 3. Simpan ke Tabel 'events'
+      const { error: insertError } = await supabase.from("events").insert({
         title: eventData.title,
         location: eventData.location,
         content: eventData.content,
-        category: eventData.category,
-        image: image,
-        createdAt: new Date(),
+        category: eventData.category.name,
+        image: publicUrl,
+        created_at: new Date().toISOString(),
       });
+
+      if (insertError) throw insertError;
+
       setLoading(false);
       navigation.navigate("MainApp", { screen: "Home" });
     } catch (e) {
       console.log(e);
       setLoading(false);
+      Alert.alert(
+        "Error",
+        "Gagal mengunggah acara. Pastikan koneksi internet stabil.",
+      );
     }
   };
 
@@ -90,41 +151,29 @@ const AddEventForm = () => {
       >
         <View style={textInput.borderDashed}>
           <TextInput
-            placeholder="Nama Event (Contoh: Comic Frontier 18)"
+            placeholder="Nama Event"
             value={eventData.title}
             onChangeText={(text) => handleChange("title", text)}
             placeholderTextColor={colors.grey(0.6)}
             style={textInput.title}
           />
         </View>
-
         <View style={textInput.borderDashed}>
           <TextInput
-            placeholder="Lokasi (Contoh: UMM Dome, Malang)"
+            placeholder="Lokasi Event"
             value={eventData.location}
             onChangeText={(text) => handleChange("location", text)}
             placeholderTextColor={colors.grey(0.6)}
             style={textInput.title}
           />
         </View>
-
         <View style={[textInput.borderDashed, { minHeight: 200 }]}>
           <TextInput
-            placeholder="Deskripsi acara, harga tiket, atau guest star..."
+            placeholder="Deskripsi Acara..."
             value={eventData.content}
             onChangeText={(text) => handleChange("content", text)}
             placeholderTextColor={colors.grey(0.6)}
             multiline
-            style={textInput.content}
-          />
-        </View>
-
-        <View style={textInput.borderDashed}>
-          <TextInput
-            placeholder="Link URL Poster Acara"
-            value={image}
-            onChangeText={(text) => setImage(text)}
-            placeholderTextColor={colors.grey(0.6)}
             style={textInput.content}
           />
         </View>
@@ -160,6 +209,52 @@ const AddEventForm = () => {
             })}
           </View>
         </View>
+
+        {/* BAGIAN UNGGAH POSTER */}
+        {image ? (
+          <View style={{ position: "relative", marginTop: 10 }}>
+            <Image
+              style={{ width: "100%", height: 180, borderRadius: 8 }}
+              source={{ uri: image }}
+              contentFit="cover"
+            />
+            <Pressable style={styles.changeImageBtn} onPress={handleImagePick}>
+              <Text
+                style={{
+                  color: colors.white(),
+                  fontSize: 12,
+                  fontFamily: "Poppins-Medium",
+                }}
+              >
+                Ganti Poster
+              </Text>
+            </Pressable>
+          </View>
+        ) : (
+          <Pressable
+            onPress={handleImagePick}
+            style={[
+              textInput.borderDashed,
+              {
+                paddingVertical: 40,
+                alignItems: "center",
+                gap: 10,
+                marginTop: 10,
+              },
+            ]}
+          >
+            <ImageIcon color={colors.grey(0.6)} size={40} />
+            <Text
+              style={{
+                color: colors.grey(0.6),
+                fontFamily: "Poppins-Medium",
+                fontSize: 13,
+              }}
+            >
+              Pilih Poster Dari Galeri
+            </Text>
+          </Pressable>
+        )}
       </ScrollView>
 
       <View style={styles.bottomBar}>
@@ -226,8 +321,16 @@ const styles = StyleSheet.create({
     alignItems: "center",
     zIndex: 2000,
   },
+  changeImageBtn: {
+    position: "absolute",
+    top: 10,
+    right: 10,
+    backgroundColor: "rgba(0,0,0,0.6)",
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 20,
+  },
 });
-
 const textInput = StyleSheet.create({
   borderDashed: {
     borderStyle: "dashed",
@@ -249,7 +352,6 @@ const textInput = StyleSheet.create({
     padding: 0,
   },
 });
-
 const category = StyleSheet.create({
   title: {
     fontSize: 12,
